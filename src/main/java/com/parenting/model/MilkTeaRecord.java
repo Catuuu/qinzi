@@ -9,7 +9,6 @@ import javax.validation.constraints.NotNull;
  * 奶茶记录 — 记录奶茶消费
  */
 public class MilkTeaRecord {
-    @NotBlank(message = "ID 不能为空")
     private String id;
 
     @NotNull(message = "奶茶类型不能为空")

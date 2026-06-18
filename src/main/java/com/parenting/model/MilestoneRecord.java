@@ -9,7 +9,6 @@ import javax.validation.constraints.NotBlank;
  * 里程碑记录 — 记录孩子的"第一次"重要时刻
  */
 public class MilestoneRecord {
-    @NotBlank(message = "ID 不能为空")
     private String id;
 
     @NotBlank(message = "孩子名字不能为空")

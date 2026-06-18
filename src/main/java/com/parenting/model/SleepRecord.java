@@ -12,7 +12,6 @@ import javax.validation.constraints.NotNull;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SleepRecord {
-    @NotBlank(message = "ID 不能为空")
     private String id;
 
     @NotBlank(message = "孩子名字不能为空")

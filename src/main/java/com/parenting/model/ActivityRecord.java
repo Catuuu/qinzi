@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
  * 活动记录 — 记录小孩的户外/室内活动
  */
 public class ActivityRecord {
-    @NotBlank(message = "ID 不能为空")
     private String id;
 
     @NotNull(message = "活动类型不能为空")

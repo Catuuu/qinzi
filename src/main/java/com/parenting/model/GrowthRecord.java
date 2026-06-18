@@ -9,7 +9,6 @@ import javax.validation.constraints.NotBlank;
  * 成长记录 — 身高、体重等身体发育数据
  */
 public class GrowthRecord {
-    @NotBlank(message = "ID 不能为空")
     private String id;
 
     @NotBlank(message = "孩子名字不能为空")

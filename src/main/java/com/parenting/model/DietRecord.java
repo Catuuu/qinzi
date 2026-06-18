@@ -9,7 +9,6 @@ import javax.validation.constraints.NotNull;
  * 饮食记录 — 记录小孩的饮食情况
  */
 public class DietRecord {
-    @NotBlank(message = "ID 不能为空")
     private String id;
 
     @NotNull(message = "饮食类型不能为空")
