@@ -3,3 +3,6 @@ target/
 *.class
 *.jar
 *.log
+.claude/
+.sdd/
+docs/superpowers/plans/task-*-report.md
