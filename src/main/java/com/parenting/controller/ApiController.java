@@ -5,6 +5,8 @@ import com.parenting.service.StatisticsService;
 import com.parenting.service.TrackingService;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
+
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
@@ -57,13 +59,13 @@ public class ApiController {
     }
 
     @PostMapping("/activities")
-    public ActivityRecord addActivity(@RequestBody ActivityRecord a) {
+    public ActivityRecord addActivity(@Valid @RequestBody ActivityRecord a) {
         calcDuration(a);
         return trackingService.addActivity(a);
     }
 
     @PutMapping("/activities/{id}")
-    public ActivityRecord updateActivity(@PathVariable String id, @RequestBody ActivityRecord a) {
+    public ActivityRecord updateActivity(@PathVariable String id, @Valid @RequestBody ActivityRecord a) {
         calcDuration(a);
         return trackingService.updateActivity(id, a);
     }
@@ -87,10 +89,10 @@ public class ApiController {
     }
 
     @PostMapping("/diets")
-    public DietRecord addDiet(@RequestBody DietRecord d) { return trackingService.addDiet(d); }
+    public DietRecord addDiet(@Valid @RequestBody DietRecord d) { return trackingService.addDiet(d); }
 
     @PutMapping("/diets/{id}")
-    public DietRecord updateDiet(@PathVariable String id, @RequestBody DietRecord d) {
+    public DietRecord updateDiet(@PathVariable String id, @Valid @RequestBody DietRecord d) {
         return trackingService.updateDiet(id, d);
     }
 
@@ -104,10 +106,10 @@ public class ApiController {
     public List<MilkTeaRecord> getMilkTeas() { return trackingService.findAllMilkTeas(); }
 
     @PostMapping("/milkteas")
-    public MilkTeaRecord addMilkTea(@RequestBody MilkTeaRecord m) { return trackingService.addMilkTea(m); }
+    public MilkTeaRecord addMilkTea(@Valid @RequestBody MilkTeaRecord m) { return trackingService.addMilkTea(m); }
 
     @PutMapping("/milkteas/{id}")
-    public MilkTeaRecord updateMilkTea(@PathVariable String id, @RequestBody MilkTeaRecord m) {
+    public MilkTeaRecord updateMilkTea(@PathVariable String id, @Valid @RequestBody MilkTeaRecord m) {
         return trackingService.updateMilkTea(id, m);
     }
 
@@ -124,10 +126,10 @@ public class ApiController {
     }
 
     @PostMapping("/sleeps")
-    public SleepRecord addSleep(@RequestBody SleepRecord s) { return trackingService.addSleep(s); }
+    public SleepRecord addSleep(@Valid @RequestBody SleepRecord s) { return trackingService.addSleep(s); }
 
     @PutMapping("/sleeps/{id}")
-    public SleepRecord updateSleep(@PathVariable String id, @RequestBody SleepRecord s) {
+    public SleepRecord updateSleep(@PathVariable String id, @Valid @RequestBody SleepRecord s) {
         return trackingService.updateSleep(id, s);
     }
 
@@ -144,10 +146,10 @@ public class ApiController {
     }
 
     @PostMapping("/growths")
-    public GrowthRecord addGrowth(@RequestBody GrowthRecord g) { return trackingService.addGrowth(g); }
+    public GrowthRecord addGrowth(@Valid @RequestBody GrowthRecord g) { return trackingService.addGrowth(g); }
 
     @PutMapping("/growths/{id}")
-    public GrowthRecord updateGrowth(@PathVariable String id, @RequestBody GrowthRecord g) {
+    public GrowthRecord updateGrowth(@PathVariable String id, @Valid @RequestBody GrowthRecord g) {
         return trackingService.updateGrowth(id, g);
     }
 
@@ -164,10 +166,10 @@ public class ApiController {
     }
 
     @PostMapping("/milestones")
-    public MilestoneRecord addMilestone(@RequestBody MilestoneRecord m) { return trackingService.addMilestone(m); }
+    public MilestoneRecord addMilestone(@Valid @RequestBody MilestoneRecord m) { return trackingService.addMilestone(m); }
 
     @PutMapping("/milestones/{id}")
-    public MilestoneRecord updateMilestone(@PathVariable String id, @RequestBody MilestoneRecord m) {
+    public MilestoneRecord updateMilestone(@PathVariable String id, @Valid @RequestBody MilestoneRecord m) {
         return trackingService.updateMilestone(id, m);
     }
 
