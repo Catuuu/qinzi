@@ -56,6 +56,14 @@ public class JsonFileRepository<T> {
     public synchronized void save() {
         try {
             dataFile.getParentFile().mkdirs();
+            // 写入前备份旧文件
+            if (dataFile.exists() && dataFile.length() > 0) {
+                File backup = new File(dataFile.getAbsolutePath() + ".bak");
+                java.nio.file.Files.copy(
+                    dataFile.toPath(), backup.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                );
+            }
             mapper.writerWithDefaultPrettyPrinter().writeValue(dataFile, data);
         } catch (IOException e) {
             log.error("保存数据文件失败: {}", dataFile.getAbsolutePath(), e);
