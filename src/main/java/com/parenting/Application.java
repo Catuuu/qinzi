@@ -2,6 +2,7 @@ package com.parenting;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -10,7 +11,8 @@ import java.util.Enumeration;
 @SpringBootApplication
 public class Application {
     public static void main(String[] args) {
-        SpringApplication.run(Application.class, args);
+        ConfigurableApplicationContext ctx = SpringApplication.run(Application.class, args);
+        String dbPath = ctx.getEnvironment().getProperty("app.data-dir", "D:/code/DB");
         String localIp = getLocalIp();
         System.out.println("\n========================================");
         System.out.println("  亲子活动记录系统 启动成功！");
@@ -18,7 +20,7 @@ public class Application {
         if (localIp != null) {
             System.out.println("  手机访问: http://" + localIp + ":8080");
         }
-        System.out.println("  数据目录: D:\\code\\DB");
+        System.out.println("  数据目录: " + dbPath);
         System.out.println("========================================\n");
     }
 
