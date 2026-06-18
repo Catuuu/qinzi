@@ -1,18 +1,26 @@
 package com.parenting.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 /**
  * 活动记录 — 记录小孩的户外/室内活动
  */
 public class ActivityRecord {
+    @NotBlank(message = "ID 不能为空")
     private String id;
+
+    @NotNull(message = "活动类型不能为空")
     private ActivityType type;          // INDOOR / OUTDOOR
+
+    @NotNull(message = "活动分类不能为空")
     private ActivityCategory category;  // 具体分类
     private String description;         // 活动描述
     private String location;            // 地点
     private int durationMinutes;        // 时长（分钟）
+    @NotBlank(message = "孩子名字不能为空")
     private String childName;           // 小孩名字（多孩家庭）
     private String mood;                // 心情 😊😐😢
 
