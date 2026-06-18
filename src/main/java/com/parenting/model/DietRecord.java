@@ -5,9 +5,14 @@ import java.time.LocalDateTime;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 /**
  * 饮食记录 — 记录小孩的饮食情况
  */
+@Data
+@NoArgsConstructor
 public class DietRecord {
     private String id;
 
@@ -25,14 +30,10 @@ public class DietRecord {
     private LocalDateTime mealTime;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime createdAt;
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     private String photos;
     private String notes;
-
-    public DietRecord() {
-        this.createdAt = LocalDateTime.now();
-    }
 
     public enum DietType {
         AT_HOME("在家"), OUTSIDE("外出");
@@ -49,28 +50,4 @@ public class DietRecord {
         public String getLabel() { return label; }
     }
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
-    public DietType getType() { return type; }
-    public void setType(DietType type) { this.type = type; }
-    public DietCategory getCategory() { return category; }
-    public void setCategory(DietCategory category) { this.category = category; }
-    public String getFoodItems() { return foodItems; }
-    public void setFoodItems(String foodItems) { this.foodItems = foodItems; }
-    public String getRestaurantName() { return restaurantName; }
-    public void setRestaurantName(String restaurantName) { this.restaurantName = restaurantName; }
-    public String getChildName() { return childName; }
-    public void setChildName(String childName) { this.childName = childName; }
-    public String getMood() { return mood; }
-    public void setMood(String mood) { this.mood = mood; }
-    public int getAppetiteLevel() { return appetiteLevel; }
-    public void setAppetiteLevel(int appetiteLevel) { this.appetiteLevel = appetiteLevel; }
-    public LocalDateTime getMealTime() { return mealTime; }
-    public void setMealTime(LocalDateTime mealTime) { this.mealTime = mealTime; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public String getPhotos() { return photos; }
-    public void setPhotos(String photos) { this.photos = photos; }
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
 }

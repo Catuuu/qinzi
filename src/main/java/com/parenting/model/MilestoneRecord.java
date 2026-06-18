@@ -5,9 +5,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import javax.validation.constraints.NotBlank;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 /**
  * 里程碑记录 — 记录孩子的"第一次"重要时刻
  */
+@Data
+@NoArgsConstructor
 public class MilestoneRecord {
     private String id;
 
@@ -23,14 +28,10 @@ public class MilestoneRecord {
     private LocalDate milestoneDate;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime createdAt;
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     private String photos;
     private String notes;
-
-    public MilestoneRecord() {
-        this.createdAt = LocalDateTime.now();
-    }
 
     public enum MilestoneCategory {
         FIRST_WORD("第一次说话"), FIRST_WALK("第一次走路"),
@@ -44,22 +45,4 @@ public class MilestoneRecord {
         public String getLabel() { return label; }
     }
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
-    public String getChildName() { return childName; }
-    public void setChildName(String childName) { this.childName = childName; }
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public MilestoneCategory getCategory() { return category; }
-    public void setCategory(MilestoneCategory category) { this.category = category; }
-    public LocalDate getMilestoneDate() { return milestoneDate; }
-    public void setMilestoneDate(LocalDate milestoneDate) { this.milestoneDate = milestoneDate; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public String getPhotos() { return photos; }
-    public void setPhotos(String photos) { this.photos = photos; }
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
 }

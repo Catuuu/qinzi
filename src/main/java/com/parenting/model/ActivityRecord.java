@@ -5,9 +5,14 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 /**
  * 活动记录 — 记录小孩的户外/室内活动
  */
+@Data
+@NoArgsConstructor
 public class ActivityRecord {
     private String id;
 
@@ -30,14 +35,10 @@ public class ActivityRecord {
     private LocalDateTime endTime;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime createdAt;
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     private String photos;              // 照片路径，逗号分隔
     private String notes;               // 备注
-
-    public ActivityRecord() {
-        this.createdAt = LocalDateTime.now();
-    }
 
     // === 枚举 ===
 
@@ -87,31 +88,4 @@ public class ActivityRecord {
         public String getLabel() { return label; }
     }
 
-    // === Getters & Setters ===
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
-    public ActivityType getType() { return type; }
-    public void setType(ActivityType type) { this.type = type; }
-    public ActivityCategory getCategory() { return category; }
-    public void setCategory(ActivityCategory category) { this.category = category; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public String getLocation() { return location; }
-    public void setLocation(String location) { this.location = location; }
-    public int getDurationMinutes() { return durationMinutes; }
-    public void setDurationMinutes(int durationMinutes) { this.durationMinutes = durationMinutes; }
-    public String getChildName() { return childName; }
-    public void setChildName(String childName) { this.childName = childName; }
-    public String getMood() { return mood; }
-    public void setMood(String mood) { this.mood = mood; }
-    public LocalDateTime getStartTime() { return startTime; }
-    public void setStartTime(LocalDateTime startTime) { this.startTime = startTime; }
-    public LocalDateTime getEndTime() { return endTime; }
-    public void setEndTime(LocalDateTime endTime) { this.endTime = endTime; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public String getPhotos() { return photos; }
-    public void setPhotos(String photos) { this.photos = photos; }
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
 }

@@ -7,9 +7,14 @@ import java.time.LocalDateTime;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 /**
  * 睡眠记录 — 记录小孩的睡眠时间段
  */
+@Data
+@NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SleepRecord {
     private String id;
@@ -30,13 +35,9 @@ public class SleepRecord {
     private int interruptions;        // 中断次数
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime createdAt;
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     private String notes;
-
-    public SleepRecord() {
-        this.createdAt = LocalDateTime.now();
-    }
 
     public enum SleepQuality {
         EXCELLENT("很好"), GOOD("好"), FAIR("一般"), POOR("差");
@@ -54,22 +55,4 @@ public class SleepRecord {
         return 0;
     }
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
-    public String getChildName() { return childName; }
-    public void setChildName(String childName) { this.childName = childName; }
-    public SleepQuality getQuality() { return quality; }
-    public void setQuality(SleepQuality quality) { this.quality = quality; }
-    public LocalDateTime getSleepTime() { return sleepTime; }
-    public void setSleepTime(LocalDateTime sleepTime) { this.sleepTime = sleepTime; }
-    public LocalDateTime getWakeTime() { return wakeTime; }
-    public void setWakeTime(LocalDateTime wakeTime) { this.wakeTime = wakeTime; }
-    public boolean isNap() { return nap; }
-    public void setNap(boolean nap) { this.nap = nap; }
-    public int getInterruptions() { return interruptions; }
-    public void setInterruptions(int interruptions) { this.interruptions = interruptions; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
 }
