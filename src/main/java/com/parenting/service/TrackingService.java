@@ -5,6 +5,7 @@ import com.parenting.model.*;
 import com.parenting.repository.JsonFileRepository;
 import com.parenting.repository.JsonFileRepository.IdGetter;
 import com.parenting.repository.JsonFileRepository.IdSetter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,9 +24,10 @@ public class TrackingService {
     private final JsonFileRepository<GrowthRecord> growthRepo;
     private final JsonFileRepository<MilestoneRecord> milestoneRepo;
 
-    private static final String DB_PATH = "D:/code/DB";
+    private final String dbPath;
 
-    public TrackingService() {
+    public TrackingService(@Value("${app.data-dir}") String dbPath) {
+        this.dbPath = dbPath;
         IdGetter<ActivityRecord>  activityId  = ActivityRecord::getId;
         IdSetter<ActivityRecord>  activitySet = (a, id) -> a.setId(id);
         IdGetter<DietRecord>      dietId      = DietRecord::getId;
@@ -39,18 +41,27 @@ public class TrackingService {
         IdGetter<MilestoneRecord> milestoneId = MilestoneRecord::getId;
         IdSetter<MilestoneRecord> milestoneSet= (m, id) -> m.setId(id);
 
-        this.activityRepo  = new JsonFileRepository<>(DB_PATH + "/activities.json", new TypeReference<List<ActivityRecord>>(){});
-        this.dietRepo      = new JsonFileRepository<>(DB_PATH + "/diets.json", new TypeReference<List<DietRecord>>(){});
-        this.milkTeaRepo   = new JsonFileRepository<>(DB_PATH + "/milkteas.json", new TypeReference<List<MilkTeaRecord>>(){});
-        this.sleepRepo     = new JsonFileRepository<>(DB_PATH + "/sleeps.json", new TypeReference<List<SleepRecord>>(){});
-        this.growthRepo    = new JsonFileRepository<>(DB_PATH + "/growths.json", new TypeReference<List<GrowthRecord>>(){});
-        this.milestoneRepo = new JsonFileRepository<>(DB_PATH + "/milestones.json", new TypeReference<List<MilestoneRecord>>(){});
+        this.activityRepo  = new JsonFileRepository<>(dbPath + "/activities.json", new TypeReference<List<ActivityRecord>>(){});
+        this.dietRepo      = new JsonFileRepository<>(dbPath + "/diets.json", new TypeReference<List<DietRecord>>(){});
+        this.milkTeaRepo   = new JsonFileRepository<>(dbPath + "/milkteas.json", new TypeReference<List<MilkTeaRecord>>(){});
+        this.sleepRepo     = new JsonFileRepository<>(dbPath + "/sleeps.json", new TypeReference<List<SleepRecord>>(){});
+        this.growthRepo    = new JsonFileRepository<>(dbPath + "/growths.json", new TypeReference<List<GrowthRecord>>(){});
+        this.milestoneRepo = new JsonFileRepository<>(dbPath + "/milestones.json", new TypeReference<List<MilestoneRecord>>(){});
+
+        // 启动时修复历史脏数据
+        repairData();
     }
 
     // ==================== Activity ====================
     public List<ActivityRecord> findAllActivities() { return activityRepo.findAll(); }
-    public ActivityRecord addActivity(ActivityRecord a) { return activityRepo.add(a, ActivityRecord::setId); }
-    public ActivityRecord updateActivity(String id, ActivityRecord a) { return activityRepo.update(id, a, ActivityRecord::getId); }
+    public ActivityRecord addActivity(ActivityRecord a) {
+        validateActivityTypeCategory(a);
+        return activityRepo.add(a, ActivityRecord::setId);
+    }
+    public ActivityRecord updateActivity(String id, ActivityRecord a) {
+        validateActivityTypeCategory(a);
+        return activityRepo.update(id, a, ActivityRecord::getId);
+    }
     public boolean deleteActivity(String id) { return activityRepo.delete(id, ActivityRecord::getId); }
     public List<ActivityRecord> findActivitiesByChild(String name) {
         return activityRepo.findAll().stream().filter(a -> name.equals(a.getChildName())).collect(Collectors.toList());
@@ -96,5 +107,56 @@ public class TrackingService {
     public boolean deleteMilestone(String id) { return milestoneRepo.delete(id, MilestoneRecord::getId); }
     public List<MilestoneRecord> findMilestonesByChild(String name) {
         return milestoneRepo.findAll().stream().filter(m -> name.equals(m.getChildName())).collect(Collectors.toList());
+    }
+
+    /**
+     * 校验活动类型与分类的一致性：INDOOR 类型只能用 INDOOR_* 分类，OUTDOOR 同理
+     */
+    private void validateActivityTypeCategory(ActivityRecord a) {
+        if (a.getType() == null || a.getCategory() == null) return;
+        String catName = a.getCategory().name();
+        if (a.getType() == ActivityRecord.ActivityType.INDOOR) {
+            if (!catName.startsWith("INDOOR_")) {
+                throw new IllegalArgumentException(
+                    "室内活动不能选择户外分类：「" + a.getCategory().getLabel() + "」");
+            }
+        } else if (a.getType() == ActivityRecord.ActivityType.OUTDOOR) {
+            if (!catName.startsWith("OUTDOOR_")) {
+                throw new IllegalArgumentException(
+                    "户外活动不能选择室内分类：「" + a.getCategory().getLabel() + "」");
+            }
+        }
+    }
+
+    /**
+     * 启动时修复历史脏数据：
+     * 1. 为 id=null 的记录补发 ID
+     * 2. 修复 type-category 不匹配的记录（根据分类修正类型）
+     */
+    public void repairData() {
+        boolean repaired = false;
+
+        for (ActivityRecord a : activityRepo.findAll()) {
+            if (a.getId() == null || a.getId().isEmpty()) {
+                String newId = java.util.UUID.randomUUID().toString().substring(0, 8);
+                a.setId(newId);
+                repaired = true;
+            }
+            // 修复 type-category 不匹配
+            if (a.getType() != null && a.getCategory() != null) {
+                String catName = a.getCategory().name();
+                if (a.getType() == ActivityRecord.ActivityType.INDOOR && !catName.startsWith("INDOOR_")) {
+                    a.setType(ActivityRecord.ActivityType.INDOOR);
+                    repaired = true;
+                } else if (a.getType() == ActivityRecord.ActivityType.OUTDOOR && !catName.startsWith("OUTDOOR_")) {
+                    a.setType(ActivityRecord.ActivityType.OUTDOOR);
+                    repaired = true;
+                }
+            }
+        }
+
+        if (repaired) {
+            activityRepo.save();
+        }
     }
 }
