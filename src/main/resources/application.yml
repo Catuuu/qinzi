@@ -18,3 +18,7 @@ logging:
   level:
     com.parenting: INFO
     org.springframework: WARN
+
+# 应用自定义配置
+app:
+  data-dir: D:/code/DB
