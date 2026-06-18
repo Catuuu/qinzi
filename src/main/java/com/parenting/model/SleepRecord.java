@@ -1,16 +1,24 @@
 package com.parenting.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.LocalDateTime;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 
 /**
  * 睡眠记录 — 记录小孩的睡眠时间段
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SleepRecord {
+    @NotBlank(message = "ID 不能为空")
     private String id;
+
+    @NotBlank(message = "孩子名字不能为空")
     private String childName;
+
+    @NotNull(message = "睡眠质量不能为空")
     private SleepQuality quality;     // 睡眠质量
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -39,6 +47,7 @@ public class SleepRecord {
     }
 
     /** 计算睡眠时长（分钟） */
+    @JsonIgnore
     public int getDurationMinutes() {
         if (sleepTime != null && wakeTime != null) {
             return (int) java.time.Duration.between(sleepTime, wakeTime).toMinutes();

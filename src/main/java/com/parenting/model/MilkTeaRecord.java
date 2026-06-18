@@ -2,18 +2,26 @@ package com.parenting.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import java.time.LocalDateTime;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 
 /**
  * 奶茶记录 — 记录奶茶消费
  */
 public class MilkTeaRecord {
+    @NotBlank(message = "ID 不能为空")
     private String id;
+
+    @NotNull(message = "奶茶类型不能为空")
     private MilkTeaType type;         // SHOP / HOMEMADE
     private String shopName;          // 奶茶店名
     private String teaName;           // 奶茶名称/口味
     private double price;             // 价格
     private int sugarLevel;           // 糖度 0-100
     private int rating;               // 评分 1-5
+    @NotBlank(message = "奶茶名称不能为空")
+    private String teaName;
+
     private String childName;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

@@ -3,13 +3,19 @@ package com.parenting.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import javax.validation.constraints.NotBlank;
 
 /**
  * 里程碑记录 — 记录孩子的"第一次"重要时刻
  */
 public class MilestoneRecord {
+    @NotBlank(message = "ID 不能为空")
     private String id;
+
+    @NotBlank(message = "孩子名字不能为空")
     private String childName;
+
+    @NotBlank(message = "里程碑标题不能为空")
     private String title;             // 里程碑标题
     private String description;       // 详细描述
     private MilestoneCategory category;
