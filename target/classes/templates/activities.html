@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>活动记录</title><link rel="stylesheet" href="/css/bootstrap.min.css"><link rel="stylesheet" href="/css/app.css?v=2"></head>
+<body>
+<nav class="navbar"><div class="nav-inner"><a href="/" class="nav-logo">👶 亲子记录</a><div class="nav-links"><a href="/">📊 总览</a><a href="/activities" class="active">🏃 活动</a><a href="/diets">🍽️ 饮食</a><a href="/milkteas">🧋 奶茶</a><a href="/sleeps">😴 睡眠</a><a href="/growths">📏 成长</a><a href="/milestones">🏆 里程碑</a></div></div></nav>
+<div class="container">
+<div class="page-title">🏃 活动记录 <span class="count" th:text="${#lists.size(activities) + ' 条'}">0 条</span></div>
+<div class="filter-bar"><a th:href="@{/activities}" th:classappend="${selectedChild == null && filterType == null && filterCat == null} ? 'f-chip active' : 'f-chip'">全部</a><a th:each="c : ${children}" th:href="@{/activities(child=${c})}" th:text="${c}" th:classappend="${selectedChild == c} ? 'f-chip active' : 'f-chip'">孩子</a><span th:if="${filterType != null}" class="f-chip active" style="background:var(--green);border-color:var(--green);color:#fff" th:text="${filterTypeLabel}"></span><span th:if="${filterCat != null}" class="f-chip active" style="background:var(--yellow);border-color:var(--yellow);color:#fff" th:text="${filterCatLabel}"></span></div>
+<div th:if="${#lists.isEmpty(activities)}" class="empty"><div class="icon">🏃</div>暂无活动记录，点击右下角 + 添加</div>
+<div class="card-grid">
+<div class="rec-card" th:each="a,iter : ${activities}" style="cursor:pointer" th:onclick="'viewActivity(' + ${iter.index} + ')'">
+  <div class="card-actions" onclick="event.stopPropagation()">
+    <button class="btn btn-sm btn-ghost" th:onclick="'viewActivity(' + ${iter.index} + ')'" title="查看">👁️</button>
+    <button class="btn btn-sm btn-ghost" th:onclick="'editActivity(' + ${iter.index} + ')'" title="编辑">✏️</button>
+    <button class="btn btn-sm btn-ghost" th:onclick="'delActivity(' + ${iter.index} + ')'" title="删除">🗑️</button>
+  </div>
+  <span class="badge" th:classappend="${a.type != null && a.type.name() == 'INDOOR'} ? 'bg-blue' : 'bg-green'" th:text="${a.type != null ? a.type.label : ''}"></span>
+  <span class="badge bg-yellow" th:text="${a.category != null ? a.category.label : ''}"></span>
+  <span class="badge bg-pink" th:text="${a.childName}"></span>
+  <div th:if="${a.mood != null}"><span class="text-sm text-muted">心情: </span><span th:text="${a.mood}"></span></div>
+  <h4 style="font-size:.95rem;margin:6px 0 3px" th:text="${a.description}"></h4>
+  <div class="text-sm text-muted flex gap-md" style="flex-wrap:wrap">
+    <span th:if="${a.location != null}">📍 <th:block th:text="${a.location}"/></span>
+    <span>🕐 <th:block th:text="${a.startTime != null ? #temporals.format(a.startTime, 'yyyy-MM-dd HH:mm:ss') : '—'}"/></span>
+  </div>
+  <div class="text-sm text-muted flex gap-md" style="flex-wrap:wrap">
+    <span th:if="${a.endTime != null}">🏁 <th:block th:text="${#temporals.format(a.endTime, 'yyyy-MM-dd HH:mm:ss')}"/></span>
+    <span th:if="${a.durationMinutes > 0}">⏱️ <th:block th:text="${a.durationMinutes}"/>分钟</span>
+  </div>
+  <div th:if="${a.notes != null}" class="text-sm text-muted mt-2" style="font-style:italic" th:text="${a.notes}"></div>
+</div>
+</div>
+</div>
+<button class="fab" onclick="addActivity()">+</button>
+<script src="/js/app.js?v=2"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+var store = /*[[${activities}]]*/ [];
+var catOpts=[{value:'OUTDOOR_PARK',label:'公园'},{value:'OUTDOOR_PLAYGROUND',label:'游乐场'},{value:'OUTDOOR_ZOO',label:'动物园/水族馆'},{value:'OUTDOOR_PICNIC',label:'郊游/野餐'},{value:'OUTDOOR_SWIMMING',label:'游泳/水上活动'},{value:'OUTDOOR_CYCLING',label:'骑行'},{value:'OUTDOOR_HIKING',label:'爬山/徒步'},{value:'OUTDOOR_CAMPING',label:'露营'},{value:'OUTDOOR_BEACH',label:'沙滩/玩沙'},{value:'OUTDOOR_FARM',label:'农场体验'},{value:'OUTDOOR_SPORTS',label:'户外运动/球类'},{value:'OUTDOOR_EDUCATION',label:'教育培训'},{value:'OUTDOOR_AMUSEMENT',label:'游乐园/主题乐园'},{value:'OUTDOOR_OTHER',label:'其他户外'},{value:'INDOOR_PLAYGROUND',label:'室内游乐场'},{value:'INDOOR_ARCADE',label:'电玩城'},{value:'INDOOR_LIBRARY',label:'图书馆/书店'},{value:'INDOOR_MUSEUM',label:'博物馆/展览馆'},{value:'INDOOR_CRAFT',label:'手工/绘画'},{value:'INDOOR_MUSIC',label:'音乐/舞蹈'},{value:'INDOOR_HOME',label:'在家玩耍'},{value:'INDOOR_READING',label:'亲子阅读'},{value:'INDOOR_LEGO',label:'乐高/积木'},{value:'INDOOR_BOARDGAME',label:'桌游/棋类'},{value:'INDOOR_BAKING',label:'烘焙/烹饪'},{value:'INDOOR_CINEMA',label:'电影院'},{value:'INDOOR_SHOPPING',label:'商场逛街'},{value:'INDOOR_OTHER',label:'其他室内'}];
+var actFields=[{name:'type',label:'类型',type:'select',required:true,options:[{value:'OUTDOOR',label:'户外'},{value:'INDOOR',label:'室内'}]},{name:'category',label:'分类',type:'select',required:true,options:catOpts},{name:'description',label:'描述',placeholder:'做了什么...'},{name:'location',label:'地点'},{name:'childName',label:'孩子名字',required:true,placeholder:'如：小明'},{name:'startTime',label:'开始时间',type:'datetime'},{name:'endTime',label:'结束时间',type:'datetime'},{name:'mood',label:'心情'},{name:'notes',label:'备注',type:'textarea'}];
+var df=[{name:'type',label:'类型'},{name:'category',label:'分类'},{name:'description',label:'描述'},{name:'location',label:'地点'},{name:'childName',label:'孩子'},{name:'startTime',label:'开始时间'},{name:'endTime',label:'结束时间'},{name:'durationMinutes',label:'时长(分钟)'},{name:'mood',label:'心情'},{name:'notes',label:'备注'}];
+function addActivity(){App.openAddModal('🏃 新增活动',actFields,'/api/activities',function(){location.reload()})}
+function viewActivity(idx){var a=store[idx];if(!a)return;var d={};df.forEach(function(f){var v=a[f.name];if(f.name.indexOf('Time')>-1&&v)v=v.replace('T',' ');d[f.name]=v!==null&&v!==undefined?v:''});App.openDetailModal('🏃 活动详情',df,d)}
+function editActivity(idx){var a=store[idx];if(!a)return App.toast('找不到记录','error');var fields=JSON.parse(JSON.stringify(actFields));App.openEditModal('🏃 编辑活动',fields,'/api/activities/'+a.id,a,function(){location.reload()})}
+function delActivity(idx){var a=store[idx];if(!a)return;App.confirmDelete('确定删除「'+a.description+'」吗？',function(){App.api('/api/activities/'+a.id,{method:'DELETE'}).then(function(){App.toast('已删除');location.reload()})})}
+window.addEventListener('load',function(){var h=location.hash.substring(1);if(h){var i=store.findIndex(function(x){return x.id===h});if(i>=0)viewActivity(i)}});
+/*]]>*/
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>里程碑</title><link rel="stylesheet" href="/css/bootstrap.min.css"><link rel="stylesheet" href="/css/app.css?v=2"></head>
+<body>
+<nav class="navbar"><div class="nav-inner"><a href="/" class="nav-logo">👶 亲子记录</a><div class="nav-links"><a href="/">📊 总览</a><a href="/activities">🏃 活动</a><a href="/diets">🍽️ 饮食</a><a href="/milkteas">🧋 奶茶</a><a href="/sleeps">😴 睡眠</a><a href="/growths">📏 成长</a><a href="/milestones" class="active">🏆 里程碑</a></div></div></nav>
+<div class="container">
+<div class="page-title">🏆 成长里程碑 <span class="count" th:text="${#lists.size(milestones) + ' 条'}">0 条</span></div>
+<div class="filter-bar"><a th:href="@{/milestones}" th:classappend="${selectedChild == null} ? 'f-chip active' : 'f-chip'">全部</a><a th:each="c : ${children}" th:href="@{/milestones(child=${c})}" th:text="${c}" th:classappend="${selectedChild == c} ? 'f-chip active' : 'f-chip'">孩子</a></div>
+<div th:if="${#lists.isEmpty(milestones)}" class="empty"><div class="icon">🏆</div>暂无里程碑，点击右下角 + 添加</div>
+<div style="position:relative;padding-left:32px" th:unless="${#lists.isEmpty(milestones)}">
+  <div style="position:absolute;left:12px;top:0;bottom:0;width:3px;background:var(--border);border-radius:2px"></div>
+  <div th:each="m,iter : ${milestones}" style="position:relative;margin-bottom:18px;cursor:pointer" th:onclick="'viewMs(' + ${iter.index} + ')'">
+    <div style="position:absolute;left:-24px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--green);border:3px solid var(--white);box-shadow:0 0 0 3px var(--green)"></div>
+    <div class="rec-card" style="margin-left:8px">
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-sm btn-ghost" th:onclick="'viewMs(' + ${iter.index} + ')'" title="查看">👁️</button>
+        <button class="btn btn-sm btn-ghost" th:onclick="'editMs(' + ${iter.index} + ')'" title="编辑">✏️</button>
+        <button class="btn btn-sm btn-ghost" th:onclick="'delMs(' + ${iter.index} + ')'" title="删除">🗑️</button>
+      </div>
+      <span class="badge bg-green" th:text="${m.category != null ? m.category.label : ''}"></span>
+      <span class="badge bg-pink" th:text="${m.childName}"></span>
+      <h4 style="font-size:1rem;margin:6px 0 3px" th:text="${m.title}"></h4>
+      <p class="text-sm text-muted" th:text="${m.description}"></p>
+      <div class="text-sm text-muted">📅 <th:block th:text="${m.milestoneDate != null ? #temporals.format(m.milestoneDate, 'yyyy-MM-dd') : '—'}"/></div>
+      <div th:if="${m.notes != null}" class="text-sm text-muted mt-2" style="font-style:italic" th:text="${m.notes}"></div>
+    </div>
+  </div>
+</div>
+</div>
+<button class="fab" onclick="addMs()">+</button>
+<script src="/js/app.js?v=2"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+var store = /*[[${milestones}]]*/ [];
+var msFields=[{name:'childName',label:'孩子名字',required:true,placeholder:'如：小明'},{name:'title',label:'标题',required:true,placeholder:'如：第一次走路'},{name:'category',label:'分类',type:'select',required:true,options:[{value:'FIRST_WORD',label:'第一次说话'},{value:'FIRST_WALK',label:'第一次走路'},{value:'FIRST_SCHOOL',label:'第一天上学'},{value:'FIRST_BIKE',label:'第一次骑车'},{value:'FIRST_SWIM',label:'第一次游泳'},{value:'LOST_TOOTH',label:'掉第一颗牙'},{value:'BIRTHDAY',label:'生日'},{value:'AWARD',label:'获奖'},{value:'OTHER',label:'其他'}]},{name:'description',label:'详细描述',type:'textarea'},{name:'milestoneDate',label:'日期',type:'date'},{name:'notes',label:'备注',type:'textarea'}];
+var df=[{name:'childName',label:'孩子'},{name:'title',label:'标题'},{name:'category',label:'分类'},{name:'description',label:'描述'},{name:'milestoneDate',label:'日期'},{name:'notes',label:'备注'}];
+function addMs(){App.openAddModal('🏆 新增里程碑',msFields,'/api/milestones',function(){location.reload()})}
+function viewMs(idx){var a=store[idx];if(!a)return;var d={};df.forEach(function(f){var v=a[f.name];d[f.name]=v!==null&&v!==undefined?v:''});App.openDetailModal('🏆 里程碑详情',df,d)}
+function editMs(idx){var a=store[idx];if(!a)return App.toast('找不到记录','error');var fields=JSON.parse(JSON.stringify(msFields));App.openEditModal('🏆 编辑里程碑',fields,'/api/milestones/'+a.id,a,function(){location.reload()})}
+function delMs(idx){var a=store[idx];if(!a)return;App.confirmDelete('确定删除这条里程碑吗？',function(){App.api('/api/milestones/'+a.id,{method:'DELETE'}).then(function(){App.toast('已删除');location.reload()})})}
+/*]]>*/
+</script>
+</body>
+</html>

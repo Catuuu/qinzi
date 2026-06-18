@@ -1,0 +1,20 @@
+server:
+  port: 8080
+  address: 0.0.0.0
+  error:
+    include-message: always
+    include-stacktrace: always
+
+spring:
+  application:
+    name: parenting-tracker
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+
+# 日志
+logging:
+  level:
+    com.parenting: INFO
+    org.springframework: WARN

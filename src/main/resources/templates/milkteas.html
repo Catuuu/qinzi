@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>奶茶记录</title><link rel="stylesheet" href="/css/bootstrap.min.css"><link rel="stylesheet" href="/css/app.css?v=2"></head>
+<body>
+<nav class="navbar"><div class="nav-inner"><a href="/" class="nav-logo">👶 亲子记录</a><div class="nav-links"><a href="/">📊 总览</a><a href="/activities">🏃 活动</a><a href="/diets">🍽️ 饮食</a><a href="/milkteas" class="active">🧋 奶茶</a><a href="/sleeps">😴 睡眠</a><a href="/growths">📏 成长</a><a href="/milestones">🏆 里程碑</a></div></div></nav>
+<div class="container">
+<div class="page-title">🧋 奶茶记录 <span class="count" th:text="${#lists.size(milkteas) + ' 条'}">0 条</span></div>
+<div th:if="${#lists.isEmpty(milkteas)}" class="empty"><div class="icon">🧋</div>暂无奶茶记录，点击右下角 + 添加</div>
+<div class="card-grid">
+<div class="rec-card" th:each="m,iter : ${milkteas}" style="cursor:pointer" th:onclick="'viewTea(' + ${iter.index} + ')'">
+  <div class="card-actions" onclick="event.stopPropagation()">
+    <button class="btn btn-sm btn-ghost" th:onclick="'viewTea(' + ${iter.index} + ')'" title="查看">👁️</button>
+    <button class="btn btn-sm btn-ghost" th:onclick="'editTea(' + ${iter.index} + ')'" title="编辑">✏️</button>
+    <button class="btn btn-sm btn-ghost" th:onclick="'delTea(' + ${iter.index} + ')'" title="删除">🗑️</button>
+  </div>
+  <span class="badge" th:classappend="${m.type != null && m.type.name() == 'SHOP'} ? 'bg-blue' : 'bg-purple'" th:text="${m.type != null ? m.type.label : ''}"></span>
+  <span class="badge bg-pink" th:text="${m.childName}"></span>
+  <h4 style="font-size:.95rem;margin:6px 0 3px" th:text="${m.teaName}"></h4>
+  <div class="text-sm text-muted flex gap-md" style="flex-wrap:wrap">
+    <span th:if="${m.shopName != null}">🏪 <th:block th:text="${m.shopName}"/></span>
+    <span style="font-weight:700;color:var(--pink);font-size:1rem">¥<th:block th:text="${m.price}"/></span>
+    <span>🍬 <th:block th:text="${m.sugarLevel}"/>%</span>
+  </div>
+  <div th:if="${m.rating > 0}" class="stars mt-2"><span th:each="i : ${#numbers.sequence(1, m.rating)}" class="filled">★</span><span th:each="i : ${#numbers.sequence(1, 5 - m.rating)}" class="empty">★</span></div>
+  <div class="text-sm text-muted mt-2">🕐 <th:block th:text="${m.drinkTime != null ? #temporals.format(m.drinkTime, 'yyyy-MM-dd HH:mm:ss') : '—'}"/></div>
+  <div th:if="${m.notes != null}" class="text-sm text-muted mt-2" style="font-style:italic" th:text="${m.notes}"></div>
+</div>
+</div>
+</div>
+<button class="fab" onclick="addTea()">+</button>
+<script src="/js/app.js?v=2"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+var store = /*[[${milkteas}]]*/ [];
+var teaFields=[{name:'type',label:'类型',type:'select',required:true,options:[{value:'SHOP',label:'奶茶店'},{value:'HOMEMADE',label:'自制'}]},{name:'shopName',label:'店铺名',type:'shopsearch',placeholder:'搜索或输入店铺...'},{name:'teaName',label:'奶茶名称',type:'teasearch',required:true,placeholder:'搜索或输入奶茶名...'},{name:'price',label:'价格(元)',type:'number',step:'0.1'},{name:'sugarLevel',label:'糖度',type:'slider'},{name:'rating',label:'评分',type:'faces'},{name:'childName',label:'记录人'},{name:'drinkTime',label:'饮用时间',type:'datetime'},{name:'notes',label:'备注',type:'textarea'}];
+var df=[{name:'type',label:'类型'},{name:'shopName',label:'店铺'},{name:'teaName',label:'名称'},{name:'price',label:'价格'},{name:'sugarLevel',label:'糖度'},{name:'rating',label:'评分'},{name:'childName',label:'记录人'},{name:'drinkTime',label:'时间'},{name:'notes',label:'备注'}];
+function addTea(){App.openAddModal('🧋 新增奶茶',teaFields,'/api/milkteas',function(){location.reload()})}
+function viewTea(idx){var a=store[idx];if(!a)return;var d={};df.forEach(function(f){var v=a[f.name];if(f.name==='drinkTime'&&v)v=v.replace('T',' ');d[f.name]=v!==null&&v!==undefined?v:''});App.openDetailModal('🧋 奶茶详情',df,d)}
+function editTea(idx){var a=store[idx];if(!a)return App.toast('找不到记录','error');var fields=JSON.parse(JSON.stringify(teaFields));App.openEditModal('🧋 编辑奶茶',fields,'/api/milkteas/'+a.id,a,function(){location.reload()})}
+function delTea(idx){var a=store[idx];if(!a)return;App.confirmDelete('确定删除这条奶茶记录吗？',function(){App.api('/api/milkteas/'+a.id,{method:'DELETE'}).then(function(){App.toast('已删除');location.reload()})})}
+/*]]>*/
+</script>
+</body>
+</html>

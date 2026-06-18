@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>亲子活动记录</title>
+<link rel="stylesheet" href="/css/bootstrap.min.css">
+<link rel="stylesheet" href="/css/app.css?v=2">
+</head>
+<body>
+<nav class="navbar"><div class="nav-inner">
+  <a href="/" class="nav-logo">👶 亲子记录</a>
+  <div class="nav-links">
+    <a href="/" class="active">📊 总览</a><a href="/activities">🏃 活动</a><a href="/diets">🍽️ 饮食</a><a href="/milkteas">🧋 奶茶</a><a href="/sleeps">😴 睡眠</a><a href="/growths">📏 成长</a><a href="/milestones">🏆 里程碑</a>
+  </div>
+</div></nav>
+<div class="container">
+  <div class="card mb-3"><div class="card-title">⚡ 快速记录</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <a href="/activities" class="btn" style="background:var(--pink-light);color:var(--pink);justify-content:center;padding:14px">🏃<br>活动</a>
+      <a href="/diets" class="btn" style="background:var(--peach-light);color:var(--peach-dark);justify-content:center;padding:14px">🍽️<br>饮食</a>
+      <a href="/milkteas" class="btn" style="background:var(--blue-light);color:var(--blue-dark);justify-content:center;padding:14px">🧋<br>奶茶</a>
+      <a href="/sleeps" class="btn" style="background:var(--purple-light);color:var(--purple-dark);justify-content:center;padding:14px">😴<br>睡眠</a>
+      <a href="/growths" class="btn" style="background:var(--green-light);color:var(--green-dark);justify-content:center;padding:14px">📏<br>成长</a>
+      <a href="/milestones" class="btn" style="background:var(--yellow-light);color:var(--yellow-dark);justify-content:center;padding:14px">🏆<br>里程碑</a>
+    </div>
+  </div>
+  <!-- 统计卡片 - 可点击跳转 -->
+  <div class="stat-grid">
+    <a href="/activities"><div class="stat-card"><div class="st-icon bg-pink">🏃</div><div class="st-value" style="color:var(--pink)" th:text="${overview.totalActivities}">0</div><div class="st-label">活动记录</div></div></a>
+    <a href="/diets"><div class="stat-card"><div class="st-icon bg-peach">🍽️</div><div class="st-value" style="color:var(--peach-dark)" th:text="${overview.totalDiets}">0</div><div class="st-label">饮食记录</div></div></a>
+    <a href="/milkteas"><div class="stat-card"><div class="st-icon bg-blue">🧋</div><div class="st-value" style="color:var(--blue-dark)" th:text="${overview.totalMilkTeas}">0</div><div class="st-label">奶茶记录</div></div></a>
+    <a href="/sleeps"><div class="stat-card"><div class="st-icon bg-purple">😴</div><div class="st-value" style="color:var(--purple-dark)" th:text="${overview.totalSleeps}">0</div><div class="st-label">睡眠记录</div></div></a>
+    <a href="/milestones"><div class="stat-card"><div class="st-icon bg-green">🏆</div><div class="st-value" style="color:var(--green-dark)" th:text="${overview.totalMilestones}">0</div><div class="st-label">里程碑</div></div></a>
+    <a href="/growths"><div class="stat-card"><div class="st-icon bg-yellow">📏</div><div class="st-value" style="color:var(--yellow-dark)" th:text="${overview.totalGrowths}">0</div><div class="st-label">成长记录</div></div></a>
+  </div>
+  <!-- ECharts 图表 -->
+  <div class="chart-grid">
+    <div class="card"><div class="card-title">📊 室内 vs 户外（点击跳转）</div><div id="chartType" style="height:260px;cursor:pointer"></div></div>
+    <div class="card"><div class="card-title">📊 活动分类 Top 10（点击查看详情）</div><div id="chartCat" style="height:260px;cursor:pointer"></div></div>
+    <div class="card"><div class="card-title">🍽️ 饮食方式</div><div id="chartDiet" style="height:260px;cursor:pointer"></div></div>
+    <a href="/sleeps" style="text-decoration:none;color:inherit;display:block">
+    <div class="card" style="cursor:pointer"><div class="card-title">😴 睡眠统计 <span style="font-size:.7rem;color:var(--text-light)">→ 查看详情</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center;padding-top:24px">
+        <div><div style="font-size:.75rem;color:var(--text-light)">平均时长</div><div style="font-size:2rem;font-weight:800;color:var(--purple)" th:text="${sleepStats.averageDurationMinutes}">-</div><div style="font-size:.7rem;color:var(--text-light)">分钟/次</div></div>
+        <div><div style="font-size:.75rem;color:var(--text-light)">午睡次数</div><div style="font-size:2rem;font-weight:800;color:var(--blue)" th:text="${sleepStats.napCount}">0</div><div style="font-size:.7rem;color:var(--text-light)">次</div></div>
+      </div>
+    </div></a>
+  </div>
+  <!-- 近期动态 -->
+  <div class="card"><div class="section-title">📋 近期动态</div>
+    <div th:if="${#lists.isEmpty(recent)}" class="empty"><div class="icon">📭</div>暂无记录，快去添加吧！</div>
+    <div class="timeline" th:unless="${#lists.isEmpty(recent)}">
+      <div class="tl-item tl-clickable" th:each="r,iter : ${recent}" th:attr="data-idx=${iter.index}">
+        <span class="tl-badge" th:if="${#strings.contains(r.type,'活动')}" style="background:#FFF0F3;color:var(--pink)" th:text="${r.type}"></span>
+        <span class="tl-badge" th:if="${#strings.contains(r.type,'饮食')}" style="background:#FFF6F0;color:var(--peach-dark)" th:text="${r.type}"></span>
+        <span class="tl-badge" th:if="${#strings.contains(r.type,'睡眠')}" style="background:#F6F2FA;color:var(--purple-dark)" th:text="${r.type}"></span>
+        <span class="tl-time" th:text="${r.time}"></span><span class="tl-detail" th:text="${r.detail}"></span><span class="tl-child" th:text="${r.child}"></span>
+        <span style="color:var(--text-muted);font-size:.7rem;flex-shrink:0">→</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/echarts.min.js"></script>
+<script src="/js/app.js?v=2"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+// Activity type donut
+var typeStats=/*[[${activityTypeStats}]]*/{};
+(function(){var c=echarts.init(document.getElementById('chartType'));c.on('click','series.pie',function(p){if(p.name==='室内')location.href='/activities?type=INDOOR';else location.href='/activities?type=OUTDOOR'});var indoor=typeStats['室内']||0,outdoor=typeStats['户外']||0;c.setOption({tooltip:{trigger:'item'},series:[{type:'pie',radius:['50%','75%'],center:['50%','50%'],avoidLabelOverlap:false,label:{show:true,formatter:'{b}\n{d}%'},emphasis:{label:{fontSize:18,fontWeight:'bold'}},data:[{value:indoor,name:'室内',itemStyle:{color:'#7ECFC0'}},{value:outdoor,name:'户外',itemStyle:{color:'#8BB8EA'}}]}]})})();
+
+// Category bar chart
+var catStats=/*[[${activityStats}]]*/{};
+var catCode=/*[[${catCodeMap}]]*/{};
+(function(){if(Object.keys(catStats).length===0)return;var c=echarts.init(document.getElementById('chartCat'));c.on('click',function(p){if(p.name&&catCode[p.name])location.href='/activities?cat='+catCode[p.name]});var keys=Object.keys(catStats).slice(0,10),vals=keys.map(function(k){return catStats[k]});c.setOption({tooltip:{trigger:'axis'},xAxis:{type:'category',data:keys,axisLabel:{rotate:30,fontSize:10}},yAxis:{type:'value',minInterval:1},series:[{type:'bar',data:vals,itemStyle:{color:'#FF8BA7',borderRadius:[6,6,0,0]},barMaxWidth:40}]})})();
+
+// Diet donut
+var dietStats=/*[[${dietStats}]]*/{};
+(function(){var c=echarts.init(document.getElementById('chartDiet'));c.on('click','series.pie',function(p){if(p.name==='在家')location.href='/diets?type=AT_HOME';else location.href='/diets?type=OUTSIDE'});var home=dietStats['在家']||0,out=dietStats['外出']||0;c.setOption({tooltip:{trigger:'item'},series:[{type:'pie',radius:['50%','75%'],center:['50%','50%'],label:{show:true,formatter:'{b}\n{d}%'},data:[{value:home,name:'在家',itemStyle:{color:'#FFC6C7'}},{value:out,name:'外出',itemStyle:{color:'#FFD166'}}]}]})})();
+
+/*]]>*/
+var recentData = /*[[${recent}]]*/ [];
+var recentActFields=[{name:'typeLabel',label:'类型'},{name:'category',label:'分类'},{name:'description',label:'描述'},{name:'location',label:'地点'},{name:'child',label:'孩子'},{name:'time',label:'开始时间'},{name:'endTime',label:'结束时间'},{name:'durationMinutes',label:'时长(分钟)'},{name:'mood',label:'心情'},{name:'notes',label:'备注'}];
+var recentDietFields=[{name:'typeLabel',label:'类型'},{name:'category',label:'分类'},{name:'foodItems',label:'食物'},{name:'restaurantName',label:'餐馆'},{name:'child',label:'孩子'},{name:'time',label:'时间'},{name:'appetiteLevel',label:'食欲'},{name:'mood',label:'心情'},{name:'notes',label:'备注'}];
+var recentSleepFields=[{name:'child',label:'孩子'},{name:'time',label:'入睡'},{name:'wakeTime',label:'醒来'},{name:'detail',label:'时长'},{name:'quality',label:'质量'},{name:'nap',label:'午睡'},{name:'interruptions',label:'中断'},{name:'notes',label:'备注'}];
+document.querySelectorAll('.tl-clickable').forEach(function(el){el.addEventListener('click',function(){var r=recentData[parseInt(this.dataset.idx)];if(!r)return;var fields,title;if(r.page==='activity'){fields=recentActFields;title='🏃 活动详情'}else if(r.page==='diet'){fields=recentDietFields;title='🍽️ 饮食详情'}else{fields=recentSleepFields;title='😴 睡眠详情'}var d={};fields.forEach(function(f){var v=r[f.name];d[f.name]=v!==null&&v!==undefined?v:''});App.openDetailModal(title,fields,d)})});
+</script>
+</body>
+</html>

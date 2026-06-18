@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>睡眠记录</title><link rel="stylesheet" href="/css/bootstrap.min.css"><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<nav class="navbar"><div class="nav-inner"><a href="/" class="nav-logo">👶 亲子记录</a><div class="nav-links"><a href="/">📊 总览</a><a href="/activities">🏃 活动</a><a href="/diets">🍽️ 饮食</a><a href="/milkteas">🧋 奶茶</a><a href="/sleeps" class="active">😴 睡眠</a><a href="/growths">📏 成长</a><a href="/milestones">🏆 里程碑</a></div></div></nav>
+<div class="container">
+<div class="page-title">😴 睡眠记录 <span class="count" th:text="${#lists.size(sleeps) + ' 条'}">0 条</span></div>
+<div class="stat-grid" style="margin-bottom:20px"><div class="stat-card"><div class="st-value" style="color:var(--purple)" th:text="${sleepStats.averageDurationMinutes}">-</div><div class="st-label">平均时长(分钟)</div></div><div class="stat-card"><div class="st-value" style="color:var(--blue)" th:text="${sleepStats.napCount}">0</div><div class="st-label">午睡次数</div></div><div class="stat-card"><div class="st-value" style="color:var(--pink)" th:text="${sleepStats.totalRecords}">0</div><div class="st-label">总记录数</div></div></div>
+<div class="filter-bar"><a th:href="@{/sleeps}" th:classappend="${selectedChild == null} ? 'f-chip active' : 'f-chip'">全部</a><a th:each="c : ${children}" th:href="@{/sleeps(child=${c})}" th:text="${c}" th:classappend="${selectedChild == c} ? 'f-chip active' : 'f-chip'">孩子</a></div>
+<div th:if="${#lists.isEmpty(sleeps)}" class="empty"><div class="icon">😴</div>暂无睡眠记录，点击右下角 + 添加</div>
+<div class="card-grid">
+<div class="rec-card" th:each="s,iter : ${sleeps}" style="cursor:pointer" th:onclick="'viewSleep(' + ${iter.index} + ')'">
+  <div class="card-actions" onclick="event.stopPropagation()">
+    <button class="btn btn-sm btn-ghost" th:onclick="'viewSleep(' + ${iter.index} + ')'" title="查看">👁️</button>
+    <button class="btn btn-sm btn-ghost" th:onclick="'editSleep(' + ${iter.index} + ')'" title="编辑">✏️</button>
+    <button class="btn btn-sm btn-ghost" th:onclick="'delSleep(' + ${iter.index} + ')'" title="删除">🗑️</button>
+  </div>
+  <span class="badge" th:classappend="${s.nap} ? 'bg-yellow' : 'bg-purple'" th:text="${s.nap} ? '午睡' : '夜间'"></span>
+  <span class="badge bg-pink" th:text="${s.childName}"></span>
+  <span class="badge bg-green" th:text="${s.quality != null ? s.quality.label : ''}"></span>
+  <div style="font-size:.9rem;margin:6px 0;line-height:1.8">
+    🛌 入睡: <strong th:text="${s.sleepTime != null ? #temporals.format(s.sleepTime, 'yyyy-MM-dd HH:mm:ss') : '—'}"></strong><br/>
+    ⏰ 醒来: <strong th:text="${s.wakeTime != null ? #temporals.format(s.wakeTime, 'yyyy-MM-dd HH:mm:ss') : '—'}"></strong>
+  </div>
+  <div style="font-size:1.1rem;font-weight:800;color:var(--purple)">⏱️ <th:block th:text="${(s.durationMinutes / 60) + 'h ' + (s.durationMinutes % 60) + 'min'}"/></div>
+  <div class="text-sm text-muted mt-2"><span th:if="${s.interruptions > 0}">⚠️ 中断 <th:block th:text="${s.interruptions}"/> 次</span><span th:if="${s.interruptions == 0}">✅ 未中断</span></div>
+  <div th:if="${s.notes != null}" class="text-sm text-muted mt-2" style="font-style:italic" th:text="${s.notes}"></div>
+</div>
+</div>
+</div>
+<button class="fab" onclick="addSleep()">+</button>
+<script src="/js/app.js"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+var store = /*[[${sleeps}]]*/ [];
+var sleepFields=[{name:'childName',label:'孩子名字',required:true,placeholder:'如：小明'},{name:'sleepTime',label:'入睡时间',type:'datetime'},{name:'wakeTime',label:'醒来时间',type:'datetime'},{name:'nap',label:'是否午睡',type:'select',options:[{value:'false',label:'夜间睡眠'},{value:'true',label:'午睡'}]},{name:'quality',label:'质量',type:'select',options:[{value:'EXCELLENT',label:'很好'},{value:'GOOD',label:'好'},{value:'FAIR',label:'一般'},{value:'POOR',label:'差'}]},{name:'interruptions',label:'中断次数',type:'number'},{name:'notes',label:'备注',type:'textarea'}];
+var df=[{name:'childName',label:'孩子'},{name:'sleepTime',label:'入睡'},{name:'wakeTime',label:'醒来'},{name:'durationMinutes',label:'时长'},{name:'nap',label:'午睡'},{name:'quality',label:'质量'},{name:'interruptions',label:'中断'},{name:'notes',label:'备注'}];
+function addSleep(){App.openAddModal('😴 新增睡眠',sleepFields,'/api/sleeps',function(){location.reload()})}
+function viewSleep(idx){var a=store[idx];if(!a)return;var d={};df.forEach(function(f){var v=a[f.name];if((f.name==='sleepTime'||f.name==='wakeTime')&&v)v=v.replace('T',' ');if(f.name==='durationMinutes')v=Math.floor(v/60)+'h '+(v%60)+'min';d[f.name]=v!==null&&v!==undefined?v:''});App.openDetailModal('😴 睡眠详情',df,d)}
+function editSleep(idx){var a=store[idx];if(!a)return App.toast('找不到记录','error');var fields=JSON.parse(JSON.stringify(sleepFields));App.openEditModal('😴 编辑睡眠',fields,'/api/sleeps/'+a.id,a,function(){location.reload()})}
+function delSleep(idx){var a=store[idx];if(!a)return;App.confirmDelete('确定删除这条睡眠记录吗？',function(){App.api('/api/sleeps/'+a.id,{method:'DELETE'}).then(function(){App.toast('已删除');location.reload()})})}
+window.addEventListener('load',function(){var h=location.hash.substring(1);if(h){var i=store.findIndex(function(x){return x.id===h});if(i>=0)viewSleep(i)}});
+/*]]>*/
+</script>
+</body>
+</html>

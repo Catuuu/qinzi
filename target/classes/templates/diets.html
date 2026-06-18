@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>饮食记录</title><link rel="stylesheet" href="/css/bootstrap.min.css"><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<nav class="navbar"><div class="nav-inner"><a href="/" class="nav-logo">👶 亲子记录</a><div class="nav-links"><a href="/">📊 总览</a><a href="/activities">🏃 活动</a><a href="/diets" class="active">🍽️ 饮食</a><a href="/milkteas">🧋 奶茶</a><a href="/sleeps">😴 睡眠</a><a href="/growths">📏 成长</a><a href="/milestones">🏆 里程碑</a></div></div></nav>
+<div class="container">
+<div class="page-title">🍽️ 饮食记录 <span class="count" th:text="${#lists.size(diets) + ' 条'}">0 条</span></div>
+<div class="filter-bar"><a th:href="@{/diets}" th:classappend="${selectedChild == null && filterType == null} ? 'f-chip active' : 'f-chip'">全部</a><a th:each="c : ${children}" th:href="@{/diets(child=${c})}" th:text="${c}" th:classappend="${selectedChild == c} ? 'f-chip active' : 'f-chip'">孩子</a><span th:if="${filterType != null}" class="f-chip active" style="background:var(--peach);border-color:var(--peach-dark);color:#fff" th:text="${filterTypeLabel}"></span></div>
+<div th:if="${#lists.isEmpty(diets)}" class="empty"><div class="icon">🍽️</div>暂无饮食记录，点击右下角 + 添加</div>
+<div class="card-grid">
+<div class="rec-card" th:each="d,iter : ${diets}" style="cursor:pointer" th:onclick="'viewDiet(' + ${iter.index} + ')'">
+  <div class="card-actions" onclick="event.stopPropagation()">
+    <button class="btn btn-sm btn-ghost" th:onclick="'viewDiet(' + ${iter.index} + ')'" title="查看">👁️</button>
+    <button class="btn btn-sm btn-ghost" th:onclick="'editDiet(' + ${iter.index} + ')'" title="编辑">✏️</button>
+    <button class="btn btn-sm btn-ghost" th:onclick="'delDiet(' + ${iter.index} + ')'" title="删除">🗑️</button>
+  </div>
+  <span class="badge" th:classappend="${d.type != null && d.type.name() == 'AT_HOME'} ? 'bg-peach' : 'bg-pink'" th:text="${d.type != null ? d.type.label : ''}"></span>
+  <span class="badge bg-yellow" th:text="${d.category != null ? d.category.label : ''}"></span>
+  <span class="badge bg-pink" th:text="${d.childName}"></span>
+  <h4 style="font-size:.95rem;margin:6px 0 3px" th:text="${d.foodItems}"></h4>
+  <div class="text-sm text-muted flex gap-md" style="flex-wrap:wrap">
+    <span>🕐 <th:block th:text="${d.mealTime != null ? #temporals.format(d.mealTime, 'yyyy-MM-dd HH:mm:ss') : '—'}"/></span>
+    <span th:if="${d.restaurantName != null}">🏠 <th:block th:text="${d.restaurantName}"/></span>
+  </div>
+  <div th:if="${d.appetiteLevel > 0}" class="stars mt-2"><span th:each="i : ${#numbers.sequence(1, d.appetiteLevel)}" class="filled">★</span><span th:each="i : ${#numbers.sequence(1, 5 - d.appetiteLevel)}" class="empty">★</span><small class="text-muted" style="margin-left:4px">食欲</small></div>
+  <div th:if="${d.mood != null}" class="text-sm mt-2">😊 <th:block th:text="${d.mood}"/></div>
+  <div th:if="${d.notes != null}" class="text-sm text-muted mt-2" style="font-style:italic" th:text="${d.notes}"></div>
+</div>
+</div>
+</div>
+<button class="fab" onclick="addDiet()">+</button>
+<script src="/js/app.js"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+var store = /*[[${diets}]]*/ [];
+var dietFields=[{name:'type',label:'类型',type:'select',required:true,options:[{value:'AT_HOME',label:'在家'},{value:'OUTSIDE',label:'外出'}]},{name:'category',label:'分类',type:'select',required:true,options:[{value:'HOME_COOKING',label:'做饭'},{value:'HOME_TAKEOUT',label:'外卖'},{value:'OUT_RESTAURANT',label:'餐馆'},{value:'OUT_OTHER',label:'其他'}]},{name:'foodItems',label:'食物',type:'foodsearch',required:true,placeholder:'搜索或输入食物...'},{name:'restaurantName',label:'餐馆名'},{name:'childName',label:'孩子名字',required:true,placeholder:'如：小明'},{name:'mealTime',label:'用餐时间',type:'datetime'},{name:'appetiteLevel',label:'食欲',type:'faces'},{name:'mood',label:'心情'},{name:'notes',label:'备注',type:'textarea'}];
+var df=[{name:'type',label:'类型'},{name:'category',label:'分类'},{name:'foodItems',label:'食物'},{name:'restaurantName',label:'餐馆'},{name:'childName',label:'孩子'},{name:'mealTime',label:'用餐时间'},{name:'appetiteLevel',label:'食欲'},{name:'mood',label:'心情'},{name:'notes',label:'备注'}];
+function addDiet(){App.openAddModal('🍽️ 新增饮食',dietFields,'/api/diets',function(){location.reload()})}
+function viewDiet(idx){var a=store[idx];if(!a)return;var d={};df.forEach(function(f){var v=a[f.name];if(f.name==='mealTime'&&v)v=v.replace('T',' ');d[f.name]=v!==null&&v!==undefined?v:''});App.openDetailModal('🍽️ 饮食详情',df,d)}
+function editDiet(idx){var a=store[idx];if(!a)return App.toast('找不到记录','error');var fields=JSON.parse(JSON.stringify(dietFields));App.openEditModal('🍽️ 编辑饮食',fields,'/api/diets/'+a.id,a,function(){location.reload()})}
+function delDiet(idx){var a=store[idx];if(!a)return;App.confirmDelete('确定删除这条饮食记录吗？',function(){App.api('/api/diets/'+a.id,{method:'DELETE'}).then(function(){App.toast('已删除');location.reload()})})}
+window.addEventListener('load',function(){var h=location.hash.substring(1);if(h){var i=store.findIndex(function(x){return x.id===h});if(i>=0)viewDiet(i)}});
+/*]]>*/
+</script>
+</body>
+</html>
