@@ -34,6 +34,7 @@ public class WebController {
         model.addAttribute("activityStats", statisticsService.getActivityCategoryStats());
         model.addAttribute("dietStats", statisticsService.getDietTypeStats());
         model.addAttribute("sleepStats", statisticsService.getSleepStats());
+        model.addAttribute("milkTeaStats", statisticsService.getMilkTeaStats());
         model.addAttribute("growthTrend", statisticsService.getGrowthTrend());
         model.addAttribute("recent", statisticsService.getRecentRecords(null));
 
@@ -108,8 +109,12 @@ public class WebController {
 
     /** 奶茶记录页 */
     @GetMapping("/milkteas")
-    public String milkTeas(Model model) {
-        model.addAttribute("milkteas", trackingService.findAllMilkTeas());
+    public String milkTeas(Model model, @RequestParam(required = false) String child) {
+        model.addAttribute("children", statisticsService.getAllChildNames());
+        List<com.parenting.model.MilkTeaRecord> list = trackingService.findAllMilkTeas();
+        if (child != null) list = list.stream().filter(m -> child.equals(m.getChildName())).collect(Collectors.toList());
+        model.addAttribute("milkteas", list);
+        model.addAttribute("selectedChild", child);
         return "milkteas";
     }
 

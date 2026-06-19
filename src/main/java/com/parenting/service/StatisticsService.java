@@ -24,6 +24,7 @@ public class StatisticsService {
         Set<String> names = new LinkedHashSet<>();
         trackingService.findAllActivities().forEach(a -> { if (a.getChildName() != null) names.add(a.getChildName()); });
         trackingService.findAllDiets().forEach(d -> { if (d.getChildName() != null) names.add(d.getChildName()); });
+        trackingService.findAllMilkTeas().forEach(t -> { if (t.getChildName() != null) names.add(t.getChildName()); });
         trackingService.findAllSleeps().forEach(s -> { if (s.getChildName() != null) names.add(s.getChildName()); });
         trackingService.findAllGrowths().forEach(g -> { if (g.getChildName() != null) names.add(g.getChildName()); });
         trackingService.findAllMilestones().forEach(m -> { if (m.getChildName() != null) names.add(m.getChildName()); });
@@ -127,6 +128,79 @@ public class StatisticsService {
             result.put(entry.getKey(), records);
         }
         return result;
+    }
+
+    /** 奶茶统计 */
+    public Map<String, Object> getMilkTeaStats() {
+        Map<String, Object> stats = new LinkedHashMap<>();
+        List<MilkTeaRecord> teas = trackingService.findAllMilkTeas();
+
+        // 消费者分布：按消费者统计杯数
+        Map<String, Long> consumerStats = teas.stream()
+                .filter(t -> t.getChildName() != null && !t.getChildName().isEmpty())
+                .collect(Collectors.groupingBy(
+                        MilkTeaRecord::getChildName,
+                        LinkedHashMap::new,
+                        Collectors.counting()));
+        stats.put("consumerStats", consumerStats);
+
+        // 店铺消费排行 TOP 8（按消费总额降序）
+        Map<String, Double> shopSpending = teas.stream()
+                .filter(t -> t.getType() == MilkTeaRecord.MilkTeaType.SHOP
+                        && t.getShopName() != null && !t.getShopName().isEmpty())
+                .collect(Collectors.groupingBy(
+                        MilkTeaRecord::getShopName,
+                        LinkedHashMap::new,
+                        Collectors.summingDouble(MilkTeaRecord::getPrice)))
+                .entrySet().stream()
+                .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
+                .limit(8)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey, Map.Entry::getValue,
+                        (a, b) -> a, LinkedHashMap::new));
+        stats.put("shopSpending", shopSpending);
+
+        // 总花费 & 均价
+        double totalCost = teas.stream().mapToDouble(MilkTeaRecord::getPrice).sum();
+        stats.put("totalCost", totalCost);
+        stats.put("avgPrice", teas.isEmpty() ? 0 : totalCost / teas.size());
+
+        // 月度消费趋势（按消费者分组）
+        Set<String> allMonths = new TreeSet<>();
+        Map<String, Map<String, Double>> consumerMonthCost = new LinkedHashMap<>(); // consumer → month → cost
+        Map<String, Map<String, Integer>> consumerMonthCount = new LinkedHashMap<>(); // consumer → month → count
+        for (MilkTeaRecord t : teas) {
+            if (t.getDrinkTime() == null) continue;
+            String month = t.getDrinkTime().toLocalDate().toString().substring(0, 7);
+            String consumer = t.getChildName() != null ? t.getChildName() : "未知";
+            allMonths.add(month);
+            consumerMonthCost.computeIfAbsent(consumer, k -> new LinkedHashMap<>())
+                    .merge(month, t.getPrice(), Double::sum);
+            consumerMonthCount.computeIfAbsent(consumer, k -> new LinkedHashMap<>())
+                    .merge(month, 1, Integer::sum);
+        }
+        List<String> monthlyLabels = new ArrayList<>(allMonths);
+        List<String> consumerNames = new ArrayList<>(consumerMonthCost.keySet());
+        Map<String, List<Double>> consumerCosts = new LinkedHashMap<>();
+        Map<String, List<Integer>> consumerCounts = new LinkedHashMap<>();
+        for (String consumer : consumerNames) {
+            List<Double> costs = new ArrayList<>();
+            List<Integer> counts = new ArrayList<>();
+            for (String month : monthlyLabels) {
+                Map<String, Double> cm = consumerMonthCost.get(consumer);
+                costs.add(cm != null && cm.containsKey(month) ? Math.round(cm.get(month) * 100.0) / 100.0 : 0.0);
+                Map<String, Integer> cmc = consumerMonthCount.get(consumer);
+                counts.add(cmc != null && cmc.containsKey(month) ? cmc.get(month) : 0);
+            }
+            consumerCosts.put(consumer, costs);
+            consumerCounts.put(consumer, counts);
+        }
+        stats.put("monthlyLabels", monthlyLabels);
+        stats.put("consumerNames", consumerNames);
+        stats.put("consumerCosts", consumerCosts);
+        stats.put("consumerCounts", consumerCounts);
+
+        return stats;
     }
 
     /** 近期记录（最近10条，按时间倒序） */

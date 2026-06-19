@@ -185,7 +185,7 @@ td{padding:10px 16px;font-size:.85rem;border-bottom:1px solid var(--border)}
 
 /* ===== Appetite Stars ===== */
 .stars{display:inline-flex;gap:2px} .stars span{font-size:.9rem}
-.stars .filled{color:#FFB347} .stars .empty{color:#E8DED5}
+.stars .filled{color:#FFB347} .stars .star-empty{color:#E8DED5}
 
 /* Emoji face rating */
 .face-rating{display:inline-flex;gap:6px;font-size:1.8rem;cursor:pointer;flex-wrap:nowrap;white-space:nowrap;user-select:none;padding:4px 0}

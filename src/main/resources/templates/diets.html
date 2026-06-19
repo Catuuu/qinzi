@@ -22,7 +22,7 @@
     <span>🕐 <th:block th:text="${d.mealTime != null ? #temporals.format(d.mealTime, 'yyyy-MM-dd HH:mm:ss') : '—'}"/></span>
     <span th:if="${d.restaurantName != null}">🏠 <th:block th:text="${d.restaurantName}"/></span>
   </div>
-  <div th:if="${d.appetiteLevel > 0}" class="stars mt-2"><span th:each="i : ${#numbers.sequence(1, d.appetiteLevel)}" class="filled">★</span><span th:each="i : ${#numbers.sequence(1, 5 - d.appetiteLevel)}" class="empty">★</span><small class="text-muted" style="margin-left:4px">食欲</small></div>
+  <div th:if="${d.appetiteLevel > 0}" class="stars mt-2"><span th:each="i : ${#numbers.sequence(1, d.appetiteLevel)}" class="filled">★</span><span th:each="i : ${#numbers.sequence(1, 5 - d.appetiteLevel)}" class="star-empty">★</span><small class="text-muted" style="margin-left:4px">食欲</small></div>
   <div th:if="${d.mood != null}" class="text-sm mt-2">😊 <th:block th:text="${d.mood}"/></div>
   <div th:if="${d.notes != null}" class="text-sm text-muted mt-2" style="font-style:italic" th:text="${d.notes}"></div>
 </div>
@@ -36,7 +36,7 @@ var store = /*[[${diets}]]*/ [];
 var dietFields=[{name:'type',label:'类型',type:'select',required:true,options:[{value:'AT_HOME',label:'在家'},{value:'OUTSIDE',label:'外出'}]},{name:'category',label:'分类',type:'select',required:true,options:[{value:'HOME_COOKING',label:'做饭'},{value:'HOME_TAKEOUT',label:'外卖'},{value:'OUT_RESTAURANT',label:'餐馆'},{value:'OUT_OTHER',label:'其他'}]},{name:'foodItems',label:'食物',type:'foodsearch',required:true,placeholder:'搜索或输入食物...'},{name:'restaurantName',label:'餐馆名'},{name:'childName',label:'孩子名字',required:true,placeholder:'如：小明'},{name:'mealTime',label:'用餐时间',type:'datetime'},{name:'appetiteLevel',label:'食欲',type:'faces'},{name:'mood',label:'心情'},{name:'notes',label:'备注',type:'textarea'}];
 var df=[{name:'type',label:'类型'},{name:'category',label:'分类'},{name:'foodItems',label:'食物'},{name:'restaurantName',label:'餐馆'},{name:'childName',label:'孩子'},{name:'mealTime',label:'用餐时间'},{name:'appetiteLevel',label:'食欲'},{name:'mood',label:'心情'},{name:'notes',label:'备注'}];
 function addDiet(){App.openAddModal('🍽️ 新增饮食',dietFields,'/api/diets',function(){location.reload()})}
-function viewDiet(idx){var a=store[idx];if(!a)return;var d={};df.forEach(function(f){var v=a[f.name];if(f.name==='mealTime'&&v)v=v.replace('T',' ');d[f.name]=v!==null&&v!==undefined?v:''});App.openDetailModal('🍽️ 饮食详情',df,d)}
+function viewDiet(idx){var a=store[idx];if(!a)return;var d={},typeMap={AT_HOME:'在家',OUTSIDE:'外出'},catMap={HOME_COOKING:'做饭',HOME_TAKEOUT:'外卖',OUT_RESTAURANT:'餐馆',OUT_OTHER:'其他'};df.forEach(function(f){var v=a[f.name];if(f.name==='mealTime'&&v)v=v.replace('T',' ');if(f.name==='type')v=typeMap[v]||v;if(f.name==='category')v=catMap[v]||v;d[f.name]=v!==null&&v!==undefined?v:''});App.openDetailModal('🍽️ 饮食详情',df,d)}
 function editDiet(idx){var a=store[idx];if(!a)return App.toast('找不到记录','error');var fields=JSON.parse(JSON.stringify(dietFields));App.openEditModal('🍽️ 编辑饮食',fields,'/api/diets/'+a.id,a,function(){location.reload()})}
 function delDiet(idx){var a=store[idx];if(!a)return;App.confirmDelete('确定删除这条饮食记录吗？',function(){App.api('/api/diets/'+a.id,{method:'DELETE'}).then(function(){App.toast('已删除');location.reload()})})}
 window.addEventListener('load',function(){var h=location.hash.substring(1);if(h){var i=store.findIndex(function(x){return x.id===h});if(i>=0)viewDiet(i)}});

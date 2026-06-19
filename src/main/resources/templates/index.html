@@ -27,7 +27,7 @@
   <div class="stat-grid">
     <a href="/activities"><div class="stat-card"><div class="st-icon bg-pink">🏃</div><div class="st-value" style="color:var(--pink)" th:text="${overview.totalActivities}">0</div><div class="st-label">活动记录</div></div></a>
     <a href="/diets"><div class="stat-card"><div class="st-icon bg-peach">🍽️</div><div class="st-value" style="color:var(--peach-dark)" th:text="${overview.totalDiets}">0</div><div class="st-label">饮食记录</div></div></a>
-    <a href="/milkteas"><div class="stat-card"><div class="st-icon bg-blue">🧋</div><div class="st-value" style="color:var(--blue-dark)" th:text="${overview.totalMilkTeas}">0</div><div class="st-label">奶茶记录</div></div></a>
+    <a href="/milkteas"><div class="stat-card"><div class="st-icon bg-blue">🧋</div><div class="st-value" style="color:var(--blue-dark)" th:text="${overview.totalMilkTeas}">0</div><div class="st-label">奶茶记录 · ¥<span th:text="${overview.totalMilkTeaCost}">0</span></div></div></a>
     <a href="/sleeps"><div class="stat-card"><div class="st-icon bg-purple">😴</div><div class="st-value" style="color:var(--purple-dark)" th:text="${overview.totalSleeps}">0</div><div class="st-label">睡眠记录</div></div></a>
     <a href="/milestones"><div class="stat-card"><div class="st-icon bg-green">🏆</div><div class="st-value" style="color:var(--green-dark)" th:text="${overview.totalMilestones}">0</div><div class="st-label">里程碑</div></div></a>
     <a href="/growths"><div class="stat-card"><div class="st-icon bg-yellow">📏</div><div class="st-value" style="color:var(--yellow-dark)" th:text="${overview.totalGrowths}">0</div><div class="st-label">成长记录</div></div></a>
@@ -44,6 +44,8 @@
         <div><div style="font-size:.75rem;color:var(--text-light)">午睡次数</div><div style="font-size:2rem;font-weight:800;color:var(--blue)" th:text="${sleepStats.napCount}">0</div><div style="font-size:.7rem;color:var(--text-light)">次</div></div>
       </div>
     </div></a>
+    <div class="card"><div class="card-title">🧋 月度消费趋势（点击查看详情）</div><div id="chartMilkTeaTrend" style="height:260px;cursor:pointer"></div></div>
+    <div class="card"><div class="card-title">🧋 店铺消费排行 TOP 8</div><div id="chartMilkTeaShop" style="height:260px"></div></div>
   </div>
   <!-- 近期动态 -->
   <div class="card"><div class="section-title">📋 近期动态</div>
@@ -75,6 +77,17 @@ var catCode=/*[[${catCodeMap}]]*/{};
 // Diet donut
 var dietStats=/*[[${dietStats}]]*/{};
 (function(){var c=echarts.init(document.getElementById('chartDiet'));c.on('click','series.pie',function(p){if(p.name==='在家')location.href='/diets?type=AT_HOME';else location.href='/diets?type=OUTSIDE'});var home=dietStats['在家']||0,out=dietStats['外出']||0;c.setOption({tooltip:{trigger:'item'},series:[{type:'pie',radius:['50%','75%'],center:['50%','50%'],label:{show:true,formatter:'{b}\n{d}%'},data:[{value:home,name:'在家',itemStyle:{color:'#FFC6C7'}},{value:out,name:'外出',itemStyle:{color:'#FFD166'}}]}]})})();
+
+// Milk tea monthly trend per consumer (bar=cost, dashed-line=count)
+var milkTeaMonthlyLabels=/*[[${milkTeaStats.monthlyLabels}]]*/[];
+var milkTeaConsumerNames=/*[[${milkTeaStats.consumerNames}]]*/[];
+var milkTeaConsumerCosts=/*[[${milkTeaStats.consumerCosts}]]*/{};
+var milkTeaConsumerCounts=/*[[${milkTeaStats.consumerCounts}]]*/{};
+(function(){if(milkTeaMonthlyLabels.length===0)return;var c=echarts.init(document.getElementById('chartMilkTeaTrend'));c.on('click',function(p){var n=p.seriesName||'';n=n.replace(' 花费','').replace(' 杯数','');location.href='/milkteas'+(n?'?child='+encodeURIComponent(n):'')});var colors=['#FF8BA7','#8BB8EA','#7ECFC0','#FFD166','#C4B5FD','#F7A072','#B5E48C','#FF9F1C'];var series=[];milkTeaConsumerNames.forEach(function(n,i){series.push({name:n+' 花费',type:'bar',data:milkTeaConsumerCosts[n]||[],itemStyle:{color:colors[i%colors.length],borderRadius:[6,6,0,0]},barMaxWidth:32})});milkTeaConsumerNames.forEach(function(n,i){series.push({name:n+' 杯数',type:'line',yAxisIndex:1,data:milkTeaConsumerCounts[n]||[],itemStyle:{color:colors[i%colors.length]},lineStyle:{width:2,type:'dashed'},symbol:'diamond',symbolSize:8})});c.setOption({tooltip:{trigger:'axis'},legend:{bottom:0,textStyle:{fontSize:10},type:'scroll'},grid:{left:50,right:50,bottom:45,top:10},xAxis:{type:'category',data:milkTeaMonthlyLabels},yAxis:[{type:'value',name:'元',axisLabel:{formatter:'¥{value}'}},{type:'value',name:'杯',minInterval:1}],series:series})})();
+
+// Milk tea shop spending horizontal bar
+var milkTeaShopSpending=/*[[${milkTeaStats.shopSpending}]]*/{};
+(function(){var keys=Object.keys(milkTeaShopSpending);if(keys.length===0)return;var c=echarts.init(document.getElementById('chartMilkTeaShop'));var vals=keys.map(function(k){return milkTeaShopSpending[k]});c.setOption({tooltip:{trigger:'axis',formatter:function(p){return p[0].name+': ¥'+p[0].value.toFixed(2)}},grid:{left:80,right:20,bottom:5,top:5},xAxis:{type:'value',axisLabel:{formatter:'¥{value}'}},yAxis:{type:'category',data:keys.reverse(),axisLabel:{fontSize:11},inverse:true},series:[{type:'bar',data:vals.reverse(),itemStyle:{color:'#FF8BA7',borderRadius:[0,6,6,0]},barMaxWidth:28}]})})();
 
 /*]]>*/
 var recentData = /*[[${recent}]]*/ [];

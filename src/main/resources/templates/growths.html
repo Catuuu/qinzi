@@ -14,7 +14,7 @@
     <td><strong th:text="${point.heightCm}"></strong></td>
     <td><th:block th:if="${iter.index > 0}"><th:block th:with="prev=${entry.value[iter.index - 1].heightCm}, diff=${point.heightCm - prev}"><span th:class="${diff > 0} ? 'up' : (${diff < 0} ? 'down' : 'text-muted')" th:text="${diff > 0} ? '↑+' + diff : (${diff < 0} ? '↓' + diff : '—')"></span></th:block></th:block><span th:unless="${iter.index > 0}" class="text-muted">初始</span></td>
     <td><strong th:text="${point.weightKg}"></strong></td>
-    <td><th:block th:if="${iter.index > 0}"><th:block th:with="prev=${entry.value[iter.index - 1].weightKg}, diff=${#numbers.formatDecimal(point.weightKg - prev, 1, 1)}"><span th:class="${diff > 0} ? 'up' : (${diff < 0} ? 'down' : 'text-muted')" th:text="${diff > 0} ? '↑+' + diff : (${diff < 0} ? '↓' + diff : '—')"></span></th:block></th:block><span th:unless="${iter.index > 0}" class="text-muted">初始</span></td>
+    <td><th:block th:if="${iter.index > 0}"><th:block th:with="prev=${entry.value[iter.index - 1].weightKg}, diff=${point.weightKg - prev}"><span th:class="${diff > 0} ? 'up' : (${diff < 0} ? 'down' : 'text-muted')" th:text="${diff > 0} ? '↑+' + ${#numbers.formatDecimal(diff, 1, 1)} : (${diff < 0} ? '↓' + ${#numbers.formatDecimal(diff, 1, 1)} : '—')"></span></th:block></th:block><span th:unless="${iter.index > 0}" class="text-muted">初始</span></td>
     <td class="text-sm text-muted" th:text="${point['notes'] != null ? point['notes'] : ''}"></td>
   </tr></tbody></table></div>
 </div>

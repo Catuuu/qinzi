@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 /**
@@ -60,7 +61,9 @@ public class TrackingService {
     }
     public ActivityRecord updateActivity(String id, ActivityRecord a) {
         validateActivityTypeCategory(a);
-        return activityRepo.update(id, a, ActivityRecord::getId);
+        ActivityRecord r = activityRepo.update(id, a, ActivityRecord::getId, ActivityRecord::setId);
+        if (r == null) throw new NoSuchElementException("活动记录不存在: " + id);
+        return r;
     }
     public boolean deleteActivity(String id) { return activityRepo.delete(id, ActivityRecord::getId); }
     public List<ActivityRecord> findActivitiesByChild(String name) {
@@ -70,7 +73,11 @@ public class TrackingService {
     // ==================== Diet ====================
     public List<DietRecord> findAllDiets() { return dietRepo.findAll(); }
     public DietRecord addDiet(DietRecord d) { return dietRepo.add(d, DietRecord::setId); }
-    public DietRecord updateDiet(String id, DietRecord d) { return dietRepo.update(id, d, DietRecord::getId); }
+    public DietRecord updateDiet(String id, DietRecord d) {
+        DietRecord r = dietRepo.update(id, d, DietRecord::getId, DietRecord::setId);
+        if (r == null) throw new NoSuchElementException("饮食记录不存在: " + id);
+        return r;
+    }
     public boolean deleteDiet(String id) { return dietRepo.delete(id, DietRecord::getId); }
     public List<DietRecord> findDietsByChild(String name) {
         return dietRepo.findAll().stream().filter(d -> name.equals(d.getChildName())).collect(Collectors.toList());
@@ -79,13 +86,21 @@ public class TrackingService {
     // ==================== MilkTea ====================
     public List<MilkTeaRecord> findAllMilkTeas() { return milkTeaRepo.findAll(); }
     public MilkTeaRecord addMilkTea(MilkTeaRecord m) { return milkTeaRepo.add(m, MilkTeaRecord::setId); }
-    public MilkTeaRecord updateMilkTea(String id, MilkTeaRecord m) { return milkTeaRepo.update(id, m, MilkTeaRecord::getId); }
+    public MilkTeaRecord updateMilkTea(String id, MilkTeaRecord m) {
+        MilkTeaRecord r = milkTeaRepo.update(id, m, MilkTeaRecord::getId, MilkTeaRecord::setId);
+        if (r == null) throw new NoSuchElementException("奶茶记录不存在: " + id);
+        return r;
+    }
     public boolean deleteMilkTea(String id) { return milkTeaRepo.delete(id, MilkTeaRecord::getId); }
 
     // ==================== Sleep ====================
     public List<SleepRecord> findAllSleeps() { return sleepRepo.findAll(); }
     public SleepRecord addSleep(SleepRecord s) { return sleepRepo.add(s, SleepRecord::setId); }
-    public SleepRecord updateSleep(String id, SleepRecord s) { return sleepRepo.update(id, s, SleepRecord::getId); }
+    public SleepRecord updateSleep(String id, SleepRecord s) {
+        SleepRecord r = sleepRepo.update(id, s, SleepRecord::getId, SleepRecord::setId);
+        if (r == null) throw new NoSuchElementException("睡眠记录不存在: " + id);
+        return r;
+    }
     public boolean deleteSleep(String id) { return sleepRepo.delete(id, SleepRecord::getId); }
     public List<SleepRecord> findSleepsByChild(String name) {
         return sleepRepo.findAll().stream().filter(s -> name.equals(s.getChildName())).collect(Collectors.toList());
@@ -94,7 +109,11 @@ public class TrackingService {
     // ==================== Growth ====================
     public List<GrowthRecord> findAllGrowths() { return growthRepo.findAll(); }
     public GrowthRecord addGrowth(GrowthRecord g) { return growthRepo.add(g, GrowthRecord::setId); }
-    public GrowthRecord updateGrowth(String id, GrowthRecord g) { return growthRepo.update(id, g, GrowthRecord::getId); }
+    public GrowthRecord updateGrowth(String id, GrowthRecord g) {
+        GrowthRecord r = growthRepo.update(id, g, GrowthRecord::getId, GrowthRecord::setId);
+        if (r == null) throw new NoSuchElementException("成长记录不存在: " + id);
+        return r;
+    }
     public boolean deleteGrowth(String id) { return growthRepo.delete(id, GrowthRecord::getId); }
     public List<GrowthRecord> findGrowthsByChild(String name) {
         return growthRepo.findAll().stream().filter(g -> name.equals(g.getChildName())).collect(Collectors.toList());
@@ -103,7 +122,11 @@ public class TrackingService {
     // ==================== Milestone ====================
     public List<MilestoneRecord> findAllMilestones() { return milestoneRepo.findAll(); }
     public MilestoneRecord addMilestone(MilestoneRecord m) { return milestoneRepo.add(m, MilestoneRecord::setId); }
-    public MilestoneRecord updateMilestone(String id, MilestoneRecord m) { return milestoneRepo.update(id, m, MilestoneRecord::getId); }
+    public MilestoneRecord updateMilestone(String id, MilestoneRecord m) {
+        MilestoneRecord r = milestoneRepo.update(id, m, MilestoneRecord::getId, MilestoneRecord::setId);
+        if (r == null) throw new NoSuchElementException("里程碑记录不存在: " + id);
+        return r;
+    }
     public boolean deleteMilestone(String id) { return milestoneRepo.delete(id, MilestoneRecord::getId); }
     public List<MilestoneRecord> findMilestonesByChild(String name) {
         return milestoneRepo.findAll().stream().filter(m -> name.equals(m.getChildName())).collect(Collectors.toList());

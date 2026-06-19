@@ -88,9 +88,10 @@ public class JsonFileRepository<T> {
         return item;
     }
 
-    public synchronized T update(String id, T updated, IdGetter<T> idGetter) {
+    public synchronized T update(String id, T updated, IdGetter<T> idGetter, IdSetter<T> idSetter) {
         for (int i = 0; i < data.size(); i++) {
             if (id.equals(idGetter.getId(data.get(i)))) {
+                idSetter.setId(updated, id);  // 确保 ID 不丢失（前端可能未传 id 字段）
                 data.set(i, updated);
                 save();
                 return updated;

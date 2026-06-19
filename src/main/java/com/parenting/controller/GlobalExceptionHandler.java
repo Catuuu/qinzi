@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 /**
@@ -51,6 +52,16 @@ public class GlobalExceptionHandler {
     public Map<String, String> handleIllegalArgument(IllegalArgumentException e) {
         Map<String, String> body = new LinkedHashMap<>();
         body.put("error", "bad_request");
+        body.put("message", e.getMessage());
+        return body;
+    }
+
+    /** 处理记录不存在（更新/删除时找不到对应 ID） */
+    @ExceptionHandler(NoSuchElementException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleNotFound(NoSuchElementException e) {
+        Map<String, String> body = new LinkedHashMap<>();
+        body.put("error", "not_found");
         body.put("message", e.getMessage());
         return body;
     }
